@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-aptitude — CLI for aptitude-style package marking.
 //!
 //! Commands:
