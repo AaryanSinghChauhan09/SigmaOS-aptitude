@@ -111,8 +111,7 @@ impl MarkSet {
     /// Resolve marks to pending actions. `installed` lists currently
     /// installed packages — marking an installed package `Install` means
     /// upgrade; `Keep`/`Hold` produce no action.
-    pub fn resolve(&self, installed: &[&str]) -> Vec<(String, Action)> {
-        let installed: std::collections::HashSet<&str> = installed.iter().copied().collect();
+    pub fn resolve(&self, _installed: &[&str]) -> Vec<(String, Action)> {
         self.marks
             .iter()
             .filter_map(|(pkg, mark)| {
@@ -120,13 +119,9 @@ impl MarkSet {
                     Mark::Install => Action::Install,
                     Mark::Remove => Action::Remove,
                     Mark::Purge => Action::Purge,
-                    Mark::Keep | Mark::Hold => {
-                        return if installed.contains(pkg.as_str()) {
-                            None
-                        } else {
-                            Some((pkg.clone(), Action::Install))
-                        };
-                    }
+                    // Keep/Hold mean "leave as-is": no action whether the
+                    // package is installed or not (aptitude semantics).
+                    Mark::Keep | Mark::Hold => return None,
                 };
                 Some((pkg.clone(), action))
             })
@@ -239,11 +234,12 @@ mod tests {
     }
 
     #[test]
-    fn keep_on_missing_means_install() {
+    fn keep_on_missing_is_noop() {
         let mut ms = MarkSet::new();
         ms.mark("bash", Mark::Keep).unwrap();
-        // Keep on a not-installed package still wants it present.
-        assert_eq!(ms.resolve(&[]), vec![("bash".to_string(), Action::Install)]);
+        ms.mark("foo", Mark::Hold).unwrap();
+        // Keep/Hold on not-installed packages produce no action.
+        assert!(ms.resolve(&[]).is_empty());
     }
 
     #[test]
