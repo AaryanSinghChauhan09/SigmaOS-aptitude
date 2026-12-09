@@ -15,6 +15,8 @@ use std::io;
 use std::path::Path;
 use std::str::FromStr;
 
+pub mod pattern;
+
 /// Errors in the mark set.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MarkError {
