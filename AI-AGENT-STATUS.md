@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-aptitude
 - **Description:** aptitude-style package marking CLI with persistent mark database
-- **Implementation:** Rust crate — 2 source file(s), ~471 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~467 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: add Debian packaging/policy rules to agent status (8 minutes ago)
+- **Last commit:** resolve: Keep/Hold on uninstalled packages must not install them (2 minutes ago)
 - **Working tree:** clean
 
 ## Connection status
