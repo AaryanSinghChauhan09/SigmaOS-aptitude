@@ -1,6 +1,6 @@
 ---
 name: sigmaos-aptitude-maintenance
-description: Maintain SigmaOS-aptitude (system): aptitude-style package marking CLI with persistent mark database
+description: "Maintain SigmaOS-aptitude (system): aptitude-style package marking CLI with persistent mark database"
 ---
 
 # SigmaOS-aptitude Maintenance & Parity Skill
