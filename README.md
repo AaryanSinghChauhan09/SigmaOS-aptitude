@@ -1,6 +1,6 @@
 # SigmaOS-aptitude
 
-No GitHub description is set; component scope remains unclassified.
+aptitude-style package marking CLI with persistent mark database.
 
 - **Category:** Package Management
 - **Engine:** package_manager
