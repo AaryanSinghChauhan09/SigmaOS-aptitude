@@ -7,7 +7,7 @@ description = "aptitude-style package marking CLI with persistent mark database"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-aptitude"]
 depends_on = []
 
 [maturity]
