@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-aptitude` code, tests, manifests, or 
 | **Category** | Package Management |
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Tier 2 |
 | **Provides** | "component" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — aptitude CLI/library present; faithful-port audit pending
+- **Maturity:** Functional; pre-parity-audit
+- **Test Evidence:** 18 cargo tests; differential parity vs installed apt reference tooling not yet audited (tracked in wiki REMAINING_WORK.md)
+- **Next Milestone:** Audit/differential-verify against the installed apt-family reference, then port gaps
+- **CI Workflows:** .github/workflows/ci.yml
+- **Git State:** `main` @ 8c95260 (uncommitted changes present)
 
 ## 3. Rules & Guidelines
 
