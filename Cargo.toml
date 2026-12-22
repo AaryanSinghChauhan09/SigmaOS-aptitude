@@ -3,7 +3,7 @@ name = "sigmaos_aptitude"
 version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS aptitude component"
+description = "aptitude-style package marking CLI with persistent mark database"
 
 [dependencies]
 
