@@ -4,7 +4,7 @@ aptitude-style package marking CLI with persistent mark database
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-aptitude`
 - **Maturity:** Implemented
 - **Language:** rust
 
