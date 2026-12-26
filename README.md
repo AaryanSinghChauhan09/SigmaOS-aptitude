@@ -2,9 +2,21 @@
 
 - **Description:** aptitude-style package marking CLI with persistent mark database
 - **Language:** rust · **Maturity:** Implemented
-- **Implementation:** Rust crate — 3 source file(s), ~945 non-empty LOC
+- **Implementation:** Rust crate — 3 source file(s), ~994 non-empty LOC
 - **Tests:** `tests/` present
 - **Provides:** `sigmaos-aptitude`
+
+## CLI
+
+```
+usage: sigmaos-aptitude [--json] [--dry-run] <command>
+commands:
+  mark <install|remove|purge|keep|hold> <pkg>...
+  unmark <pkg>...
+  list
+  resolve [--installed <file>]
+  --version, -V | --help, -h
+```
 
 ## Next milestone
 
@@ -18,7 +30,7 @@ Compiles and passes AAA unit tests
 
 ```sh
 cargo build --release
-cargo run --release --
+cargo run --release -- --help
 # or install: cargo install --path .
 ```
 
