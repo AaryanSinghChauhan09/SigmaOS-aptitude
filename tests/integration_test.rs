@@ -61,3 +61,41 @@ fn cli_mark_list_and_unmark_in_isolated_state() {
     assert!(unmark.status.success());
     let _ = std::fs::remove_file(&state);
 }
+
+#[test]
+fn cli_help_version_dry_run_and_json_aaa() {
+    // Arrange
+    let bin = env!("CARGO_BIN_EXE_sigmaos_aptitude");
+    let state = std::env::temp_dir().join(format!(
+        "sigmaos-aptitude-json-{}-{}.marks",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+
+    // Act
+    let help = Command::new(bin).arg("--help").output().unwrap();
+    let ver = Command::new(bin).arg("--version").output().unwrap();
+    let dry = Command::new(bin)
+        .env("SIGMAOS_APTITUDE_MARKS", &state)
+        .args(["--dry-run", "--json", "mark", "install", "vim"])
+        .output()
+        .unwrap();
+    let list = Command::new(bin)
+        .env("SIGMAOS_APTITUDE_MARKS", &state)
+        .args(["list", "--json"])
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&state);
+
+    // Assert
+    assert!(help.status.success());
+    assert!(ver.status.success());
+    assert!(String::from_utf8_lossy(&ver.stdout).contains("sigmaos-aptitude"));
+    assert!(dry.status.success());
+    assert!(String::from_utf8_lossy(&dry.stdout).contains("\"dry_run\":true"));
+    assert!(list.status.success());
+    assert!(String::from_utf8_lossy(&list.stdout).contains("\"marks\":[]"));
+}

@@ -1,16 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #![forbid(unsafe_code)]
 //! SigmaOS-aptitude — CLI for aptitude-style package marking.
-//!
-//! Commands:
-//!   sigmaos-aptitude mark <install|remove|purge|keep|hold> <pkg>...
-//!   sigmaos-aptitude unmark <pkg>...
-//!   sigmaos-aptitude list
-//!   sigmaos-aptitude resolve [--installed <file>]
-//!
-//! State lives in `$XDG_STATE_HOME/sigmaos/aptitude.marks`
-//! (fallback `~/.local/state/sigmaos/aptitude.marks`, override with
-//! `SIGMAOS_APTITUDE_MARKS`).
 
 use std::env;
 use std::path::PathBuf;
@@ -30,8 +20,6 @@ fn state_path() -> PathBuf {
     base.join("sigmaos/aptitude.marks")
 }
 
-/// Read installed package names from `dpkg-query` when available;
-/// falls back to an empty list off-Debian systems.
 fn installed_packages() -> Vec<String> {
     match std::process::Command::new("dpkg-query")
         .args(["-W", "-f=${Package}\n"])
@@ -45,23 +33,44 @@ fn installed_packages() -> Vec<String> {
     }
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-aptitude <command>\n\
+const USAGE: &str = "usage: sigmaos-aptitude [--json] [--dry-run] <command>\n\
          commands:\n\
          \x20 mark <install|remove|purge|keep|hold> <pkg>...\n\
          \x20 unmark <pkg>...\n\
          \x20 list\n\
-         \x20 resolve [--installed <file>]"
-    );
+         \x20 resolve [--installed <file>]\n\
+         \x20 --version, -V | --help, -h";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
 }
 
+fn json_esc(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
 fn main() -> ExitCode {
-    let args: Vec<String> = env::args().skip(1).collect();
+    let raw_args: Vec<String> = env::args().skip(1).collect();
+    if raw_args.iter().any(|a| a == "-h" || a == "--help") {
+        println!("{USAGE}");
+        return ExitCode::SUCCESS;
+    }
+    if raw_args.iter().any(|a| a == "-V" || a == "--version") {
+        println!("sigmaos-aptitude {}", env!("CARGO_PKG_VERSION"));
+        return ExitCode::SUCCESS;
+    }
+
+    let json = raw_args.iter().any(|a| a == "--json");
+    let dry_run = raw_args.iter().any(|a| a == "--dry-run");
+    let args: Vec<String> = raw_args
+        .into_iter()
+        .filter(|a| a != "--json" && a != "--dry-run")
+        .collect();
     if args.is_empty() {
         usage();
     }
+
     let path = state_path();
     let mut marks = match MarkSet::load(&path) {
         Ok(m) => m,
@@ -98,7 +107,6 @@ fn main() -> ExitCode {
             if args.len() < 2 {
                 usage();
             }
-            // Remove marks by rebuilding without the named packages.
             let drop: std::collections::BTreeSet<&str> =
                 args[1..].iter().map(String::as_str).collect();
             let kept: Vec<(String, Mark)> = marks
@@ -112,8 +120,18 @@ fn main() -> ExitCode {
             }
         }
         "list" => {
-            for (pkg, mark) in marks.iter() {
-                println!("{mark}\t{pkg}");
+            if json {
+                let items: Vec<String> = marks
+                    .iter()
+                    .map(|(pkg, mark)| {
+                        format!("{{\"package\":\"{}\",\"mark\":\"{mark}\"}}", json_esc(pkg))
+                    })
+                    .collect();
+                println!("{{\"marks\":[{}]}}", items.join(","));
+            } else {
+                for (pkg, mark) in marks.iter() {
+                    println!("{mark}\t{pkg}");
+                }
             }
             return ExitCode::SUCCESS;
         }
@@ -127,23 +145,54 @@ fn main() -> ExitCode {
             let installed_refs: Vec<&str> = installed.iter().map(String::as_str).collect();
             let mut actions: Vec<_> = marks.resolve(&installed_refs);
             actions.sort_by(|a, b| a.0.cmp(&b.0));
-            for (pkg, action) in actions {
-                let verb = match action {
-                    Action::Install => "install",
-                    Action::Remove => "remove",
-                    Action::Purge => "purge",
-                    Action::Keep => "keep",
-                };
-                println!("{verb}\t{pkg}");
+            if json {
+                let items: Vec<String> = actions
+                    .iter()
+                    .map(|(pkg, action)| {
+                        let verb = match action {
+                            Action::Install => "install",
+                            Action::Remove => "remove",
+                            Action::Purge => "purge",
+                            Action::Keep => "keep",
+                        };
+                        format!(
+                            "{{\"package\":\"{}\",\"action\":\"{verb}\"}}",
+                            json_esc(pkg)
+                        )
+                    })
+                    .collect();
+                println!("{{\"actions\":[{}]}}", items.join(","));
+            } else {
+                for (pkg, action) in actions {
+                    let verb = match action {
+                        Action::Install => "install",
+                        Action::Remove => "remove",
+                        Action::Purge => "purge",
+                        Action::Keep => "keep",
+                    };
+                    println!("{verb}\t{pkg}");
+                }
             }
             return ExitCode::SUCCESS;
         }
         _ => usage(),
     }
 
+    if dry_run {
+        if json {
+            println!("{{\"dry_run\":true,\"saved\":false}}");
+        } else {
+            println!("dry-run: mark state validated (not saved)");
+        }
+        return ExitCode::SUCCESS;
+    }
+
     if let Err(e) = marks.save(&path) {
         eprintln!("sigmaos-aptitude: cannot save {}: {e}", path.display());
         return ExitCode::FAILURE;
+    }
+    if json {
+        println!("{{\"dry_run\":false,\"saved\":true}}");
     }
     ExitCode::SUCCESS
 }
