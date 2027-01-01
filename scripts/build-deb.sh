@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: aptitude-style package marking CLI with persistent mark database
- aptitude-style package marking CLI with persistent mark database
+ SigmaOS component: aptitude-style package marking CLI with persistent mark database
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
