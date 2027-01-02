@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [aptitude_Wiki](aptitude_Wiki.md) — SigmaOS-aptitude Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-aptitude — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-aptitude — Regression Matrix
 - [SIGMAOS-APTITUDE_Wiki](SIGMAOS-APTITUDE_Wiki.md) — SigmaOS-SigmaOS-aptitude Component Wiki
 
