@@ -1,0 +1,1 @@
+**SigmaOS-aptitude** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-aptitude) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-aptitude/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
